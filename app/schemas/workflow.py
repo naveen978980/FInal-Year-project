@@ -1,9 +1,9 @@
 from pydantic import BaseModel, Field
 from typing import Any, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 from app.schemas.events import ExecutionEvent
-
+from app.schemas.constraints import ConstraintContract
 
 class WorkflowState(BaseModel):
 
@@ -17,6 +17,8 @@ class WorkflowState(BaseModel):
 
     user_prompt: str
 
+    constraints: Optional[ConstraintContract] = None
+
     agent_outputs: dict[str, Any] = Field(default_factory=dict)
 
     current_agent: Optional[str] = None
@@ -25,9 +27,13 @@ class WorkflowState(BaseModel):
 
     completed_agents: list[str] = Field(default_factory=list)
 
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(
+    default_factory=lambda: datetime.now(timezone.utc)
+    )
 
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(
+    default_factory=lambda: datetime.now(timezone.utc)
+    )
 
     metadata: dict[str, Any] = Field(default_factory=dict)
 
