@@ -1,6 +1,6 @@
 # Import required components
 from uuid import uuid4
-
+from app.schemas.constraints import ConstraintContract
 from app.orchestration.agent_manager import AgentManager
 from app.orchestration.state_manager import StateManager
 from app.orchestration.execution_logger import ExecutionLogger
@@ -40,16 +40,20 @@ class WorkflowEngine:
     # --------------------------------------------------
 
     def execute_workflow(
-        self,
-        user_prompt: str,
-        simulate_crash_after: str = None,
-        fault_type: str = None,
-        fault_target_agent: str = "Research Agent",
-        altered_handoff_content: str = None
+    self,
+    user_prompt: str,
+    constraints: ConstraintContract = None,
+    simulate_crash_after: str = None,
+    fault_type: str = None,
+    fault_target_agent: str = "Research Agent",
+    altered_handoff_content: str = None
     ):
 
         # Create initial workflow state
-        state = self.state_manager.create_state(user_prompt)
+        state = self.state_manager.create_state(
+    user_prompt,
+    constraints
+)
 
         # Mark workflow as running
         self.state_manager.update_status(state, "running")
